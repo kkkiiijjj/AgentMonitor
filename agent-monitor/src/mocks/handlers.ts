@@ -1,6 +1,15 @@
 import { http, HttpResponse } from 'msw';
 
 export const handlers = [
+  // 仪表盘关键指标
+  http.get('/api/dashboard/metrics', () => {
+    return HttpResponse.json({
+      activeAgents: 12,
+      todayConversations: 345,
+      avgSatisfaction: 0.93,
+      todayCost: 234.56,
+    });
+  }),
   // 仪表盘数据
   http.get('/api/dashboard', () => {
     return HttpResponse.json({

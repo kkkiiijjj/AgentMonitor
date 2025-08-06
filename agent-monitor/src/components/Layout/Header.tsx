@@ -48,8 +48,10 @@ const Header: React.FC<HeaderProps> = ({ collapsed, onCollapse }) => {
         alignItems: 'center',
         justifyContent: 'space-between',
         boxShadow: '0 1px 4px rgba(0,21,41,.08)',
-        width: '100%',
+        height: 64,
+        lineHeight: '64px',
         flexShrink: 0,
+        zIndex: 2,
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center' }}>

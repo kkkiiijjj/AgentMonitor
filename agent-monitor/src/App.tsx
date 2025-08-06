@@ -4,14 +4,11 @@ import { Outlet, Routes, Route, Navigate } from 'react-router-dom';
 import Sidebar from './components/Layout/Sidebar';
 import Header from './components/Layout/Header';
 import './styles/global.css';
+import Dashboard from './pages/Dashboard';
 
 const { Content } = Layout;
 
 // 页面组件
-function Dashboard() {
-  return <div className="card">仪表盘（Dashboard）</div>;
-}
-
 function Agents() {
   return <div className="card">Agent 管理</div>;
 }
@@ -50,12 +47,12 @@ function BasicLayout() {
         <Header collapsed={collapsed} onCollapse={setCollapsed} />
         <Content 
           style={{ 
+            flex: 1,
+            overflow: 'auto',
             margin: '24px',
             padding: '24px',
             background: '#fff',
             borderRadius: '8px',
-            flex: 1,
-            overflow: 'auto',
           }}
         >
           <Outlet />
