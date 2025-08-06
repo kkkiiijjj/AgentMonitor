@@ -34,27 +34,39 @@ const Dashboard: React.FC = () => {
   // 自动刷新卡片和趋势图（每10秒）
   const fetchMetrics = () => {
     setLoading(true);
+    console.log('Fetching metrics...');
     fetch('/api/dashboard/metrics')
-      .then(res => res.json())
+      .then(res => {
+        console.log('Metrics response status:', res.status);
+        return res.json();
+      })
       .then(data => {
+        console.log('Metrics data:', data);
         setMetrics(data);
       })
-      .catch(() => {
+      .catch((error) => {
+        console.error('Metrics fetch error:', error);
         message.error('获取仪表盘数据失败');
       })
       .finally(() => setLoading(false));
   };
   const fetchTrends = () => {
     setTrendLoading(true);
+    console.log('Fetching trends...');
     fetch('/api/analytics')
-      .then(res => res.json())
+      .then(res => {
+        console.log('Trends response status:', res.status);
+        return res.json();
+      })
       .then(data => {
+        console.log('Trends data:', data);
         setTrends({
           conversationTrends: data.conversationTrends,
           costTrends: data.costTrends,
         });
       })
-      .catch(() => {
+      .catch((error) => {
+        console.error('Trends fetch error:', error);
         message.error('获取趋势数据失败');
       })
       .finally(() => setTrendLoading(false));

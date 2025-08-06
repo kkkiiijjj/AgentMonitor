@@ -10,8 +10,12 @@ import App from './App.tsx'
 // 开发环境下启动 MSW
 if (import.meta.env.DEV) {
   import('./mocks/browser').then(({ worker }) => {
-    worker.start()
-  })
+    worker.start().then(() => {
+      console.log('MSW started successfully');
+    }).catch((error) => {
+      console.error('MSW failed to start:', error);
+    });
+  });
 }
 
 createRoot(document.getElementById('root')!).render(
