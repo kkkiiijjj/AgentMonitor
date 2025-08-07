@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Row, Col, Card, Statistic, message } from 'antd';
-import { UsergroupAddOutlined, MessageOutlined, SmileOutlined, DollarOutlined, PieChartOutlined } from '@ant-design/icons';
+import { UsergroupAddOutlined, MessageOutlined, SmileOutlined, DollarOutlined, PieChartOutlined, AlertOutlined, PlusOutlined, ReloadOutlined, DownloadOutlined } from '@ant-design/icons';
 import ReactECharts from 'echarts-for-react';
+import { Button, Space } from 'antd';
 
 interface DashboardMetrics {
   activeAgents: number;
@@ -20,6 +21,13 @@ interface AgentStatusData {
   value: number;
 }
 
+interface AlertItem {
+  id: number;
+  level: 'info' | 'warning' | 'error';
+  message: string;
+  time: string;
+}
+
 const Dashboard: React.FC = () => {
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
   const [trends, setTrends] = useState<DashboardTrends | null>(null);
@@ -27,6 +35,8 @@ const Dashboard: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [trendLoading, setTrendLoading] = useState(false);
   const [pieLoading, setPieLoading] = useState(false);
+  const [alerts, setAlerts] = useState<AlertItem[]>([]);
+  const [alertsLoading, setAlertsLoading] = useState(false);
   const metricsTimer = useRef<NodeJS.Timeout | null>(null);
   const trendsTimer = useRef<NodeJS.Timeout | null>(null);
   const pieTimer = useRef<NodeJS.Timeout | null>(null);
@@ -89,10 +99,36 @@ const Dashboard: React.FC = () => {
       .finally(() => setPieLoading(false));
   };
 
+  // 获取告警列表（模拟API）
+  const fetchAlerts = () => {
+    setAlertsLoading(true);
+    fetch('/api/alerts')
+      .then(res => res.json())
+      .then(data => setAlerts(data))
+      .catch(() => message.error('获取告警列表失败'))
+      .finally(() => setAlertsLoading(false));
+  };
+
+  // 快捷操作按钮事件
+  const handleCreateAgent = () => {
+    message.info('新建 Agent 功能待实现');
+  };
+  const handleRefresh = () => {
+    fetchMetrics();
+    fetchTrends();
+    fetchPie();
+    fetchAlerts();
+    message.success('数据已刷新');
+  };
+  const handleExport = () => {
+    message.info('导出功能待实现');
+  };
+
   useEffect(() => {
     fetchMetrics();
     fetchTrends();
     fetchPie();
+    fetchAlerts();
     metricsTimer.current = setInterval(fetchMetrics, 10000);
     trendsTimer.current = setInterval(fetchTrends, 10000);
     pieTimer.current = setInterval(fetchPie, 60000);
@@ -183,6 +219,14 @@ const Dashboard: React.FC = () => {
 
   return (
     <div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+        <h2 style={{ margin: 0, fontWeight: 600, fontSize: 20 }}>仪表盘总览</h2>
+        <Space>
+          <Button type="primary" icon={<PlusOutlined />} onClick={handleCreateAgent}>新建 Agent</Button>
+          <Button icon={<ReloadOutlined />} onClick={handleRefresh}>刷新</Button>
+          <Button icon={<DownloadOutlined />} onClick={handleExport}>导出</Button>
+        </Space>
+      </div>
       <Row gutter={[24, 24]}>
         <Col span={6}>
           <Card loading={loading}>
@@ -237,6 +281,35 @@ const Dashboard: React.FC = () => {
         <Col span={12}>
           <Card loading={pieLoading} style={{ height: 320 }}>
             <ReactECharts option={pieOption} style={{ height: 260 }} />
+          </Card>
+        </Col>
+      </Row>
+      <Row gutter={[24, 24]} style={{ marginTop: 24 }}>
+        <Col span={12}>
+          <Card title={<><AlertOutlined style={{ color: '#faad14', marginRight: 8 }} />告警列表</>} loading={alertsLoading} style={{ height: 320 }}>
+            {alerts.length === 0 ? (
+              <div style={{ color: '#aaa', textAlign: 'center', marginTop: 40 }}>暂无告警</div>
+            ) : (
+              <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                {alerts.map(alert => (
+                  <li key={alert.id} style={{
+                    marginBottom: 16,
+                    padding: 12,
+                    borderRadius: 6,
+                    background: alert.level === 'error' ? '#fff2f0' : alert.level === 'warning' ? '#fffbe6' : '#f6ffed',
+                    color: alert.level === 'error' ? '#ff4d4f' : alert.level === 'warning' ? '#faad14' : '#52c41a',
+                    border: `1px solid ${alert.level === 'error' ? '#ffccc7' : alert.level === 'warning' ? '#ffe58f' : '#b7eb8f'}`,
+                    fontWeight: 500,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                  }}>
+                    <span>{alert.message}</span>
+                    <span style={{ fontSize: 12, color: '#888', marginLeft: 16 }}>{alert.time}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </Card>
         </Col>
       </Row>

@@ -75,6 +75,8 @@ function App() {
         <Route path="users" element={<Users />} />
         <Route path="notifications" element={<Notifications />} />
         <Route path="settings" element={<Settings />} />
+        {/* path 定义访问路径（相对于父路由 /）
+        element 指定要渲染的组件 */}
       </Route>
     </Routes>
   );

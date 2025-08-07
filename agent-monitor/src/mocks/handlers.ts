@@ -38,6 +38,14 @@ export const handlers = [
       costTrends: [200, 220, 210, 230, 250, 240, 260],
     });
   }),
+  // 仪表盘告警列表
+  http.get('/api/alerts', () => {
+    return HttpResponse.json([
+      { id: 1, level: 'error', message: 'Agent-客服机器人 离线', time: '12:01:23' },
+      { id: 2, level: 'warning', message: '今日对话量接近阈值', time: '11:58:10' },
+      { id: 3, level: 'info', message: 'Agent-内容助手 升级成功', time: '11:45:00' },
+    ]);
+  }),
   // 系统设置（示例）
   http.get('/api/settings', () => {
     return HttpResponse.json({
