@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { Row, Col, Card, Statistic, message } from 'antd';
+import { Row, Col, Card, Statistic, message, Grid } from 'antd';
 import { UsergroupAddOutlined, MessageOutlined, SmileOutlined, DollarOutlined, PieChartOutlined, AlertOutlined, PlusOutlined, ReloadOutlined, DownloadOutlined } from '@ant-design/icons';
 import ReactECharts from 'echarts-for-react';
 import { Button, Space } from 'antd';
@@ -40,6 +40,7 @@ const Dashboard: React.FC = () => {
   const metricsTimer = useRef<NodeJS.Timeout | null>(null);
   const trendsTimer = useRef<NodeJS.Timeout | null>(null);
   const pieTimer = useRef<NodeJS.Timeout | null>(null);
+  const screens = Grid.useBreakpoint();
 
   // 自动刷新卡片和趋势图（每10秒）
   const fetchMetrics = () => {
@@ -231,16 +232,16 @@ const Dashboard: React.FC = () => {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+      <div style={{ display: 'flex', flexDirection: screens.md ? 'row' : 'column', justifyContent: 'space-between', alignItems: screens.md ? 'center' : 'stretch', marginBottom: 24, gap: screens.md ? 0 : 16 }}>
         <h2 style={{ margin: 0, fontWeight: 600, fontSize: 20 }}>仪表盘总览</h2>
-        <Space>
-          <Button type="primary" icon={<PlusOutlined />} onClick={handleCreateAgent}>新建 Agent</Button>
-          <Button icon={<ReloadOutlined />} onClick={handleRefresh}>刷新</Button>
-          <Button icon={<DownloadOutlined />} onClick={handleExport}>导出</Button>
+        <Space direction={screens.md ? 'horizontal' : 'vertical'} style={{ width: screens.md ? 'auto' : '100%' }}>
+          <Button type="primary" icon={<PlusOutlined />} onClick={handleCreateAgent} block={!screens.md}>新建 Agent</Button>
+          <Button icon={<ReloadOutlined />} onClick={handleRefresh} block={!screens.md}>刷新</Button>
+          <Button icon={<DownloadOutlined />} onClick={handleExport} block={!screens.md}>导出</Button>
         </Space>
       </div>
       <Row gutter={[24, 24]}>
-        <Col span={6}>
+        <Col xs={24} sm={12} md={6}>
           <Card loading={loading}>
             <Statistic
               title="活跃 Agent 数量"
@@ -249,7 +250,7 @@ const Dashboard: React.FC = () => {
             />
           </Card>
         </Col>
-        <Col span={6}>
+        <Col xs={24} sm={12} md={6}>
           <Card loading={loading}>
             <Statistic
               title="今日对话总数"
@@ -258,7 +259,7 @@ const Dashboard: React.FC = () => {
             />
           </Card>
         </Col>
-        <Col span={6}>
+        <Col xs={24} sm={12} md={6}>
           <Card loading={loading}>
             <Statistic
               title="平均满意度"
@@ -267,7 +268,7 @@ const Dashboard: React.FC = () => {
             />
           </Card>
         </Col>
-        <Col span={6}>
+        <Col xs={24} sm={12} md={6}>
           <Card loading={loading}>
             <Statistic
               title="今日成本"
@@ -278,27 +279,27 @@ const Dashboard: React.FC = () => {
         </Col>
       </Row>
       <Row gutter={[24, 24]} style={{ marginTop: 24 }}>
-        <Col span={12}>
-          <Card loading={trendLoading} style={{ height: 320 }}>
-            <ReactECharts option={conversationOption} style={{ height: 260 }} />
+        <Col xs={24} md={12}>
+          <Card loading={trendLoading} style={{ height: screens.md ? 320 : 'auto' }}>
+            <ReactECharts option={conversationOption} style={{ height: 260, minWidth: 0 }} />
           </Card>
         </Col>
-        <Col span={12}>
-          <Card loading={trendLoading} style={{ height: 320 }}>
-            <ReactECharts option={costOption} style={{ height: 260 }} />
-          </Card>
-        </Col>
-      </Row>
-      <Row gutter={[24, 24]} style={{ marginTop: 24 }}>
-        <Col span={12}>
-          <Card loading={pieLoading} style={{ height: 320 }}>
-            <ReactECharts option={pieOption} style={{ height: 260 }} />
+        <Col xs={24} md={12}>
+          <Card loading={trendLoading} style={{ height: screens.md ? 320 : 'auto' }}>
+            <ReactECharts option={costOption} style={{ height: 260, minWidth: 0 }} />
           </Card>
         </Col>
       </Row>
       <Row gutter={[24, 24]} style={{ marginTop: 24 }}>
-        <Col span={12}>
-          <Card title={<><AlertOutlined style={{ color: '#faad14', marginRight: 8 }} />告警列表</>} loading={alertsLoading} style={{ height: 320 }}>
+        <Col xs={24} md={12}>
+          <Card loading={pieLoading} style={{ height: screens.md ? 320 : 'auto' }}>
+            <ReactECharts option={pieOption} style={{ height: 260, minWidth: 0 }} />
+          </Card>
+        </Col>
+      </Row>
+      <Row gutter={[24, 24]} style={{ marginTop: 24 }}>
+        <Col xs={24} md={12}>
+          <Card title={<><AlertOutlined style={{ color: '#faad14', marginRight: 8 }} />告警列表</>} loading={alertsLoading} style={{ height: screens.md ? 320 : 'auto' }}>
             {alerts.length === 0 ? (
               <div style={{ color: '#aaa', textAlign: 'center', marginTop: 40 }}>暂无告警</div>
             ) : (
@@ -315,6 +316,7 @@ const Dashboard: React.FC = () => {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
+                    flexWrap: 'wrap',
                   }}>
                     <span>{alert.message}</span>
                     <span style={{ fontSize: 12, color: '#888', marginLeft: 16 }}>{alert.time}</span>
