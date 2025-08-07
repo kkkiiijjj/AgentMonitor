@@ -102,11 +102,23 @@ const Dashboard: React.FC = () => {
   // 获取告警列表（模拟API）
   const fetchAlerts = () => {
     setAlertsLoading(true);
-    fetch('/api/alerts')
-      .then(res => res.json())
-      .then(data => setAlerts(data))
-      .catch(() => message.error('获取告警列表失败'))
-      .finally(() => setAlertsLoading(false));
+    fetch('/api/alerts', { cache: 'no-store' })
+      .then(res => {
+        console.log('alerts status:', res.status);
+        return res.json();
+      })
+      .then(data => {
+        console.log('alerts data:', data);
+        setAlerts(data);
+      })
+      .catch((e) => {
+        console.error('alerts error:', e);
+        message.error('获取告警列表失败');
+      })
+      .finally(() => {
+        console.log('alerts loading set to false');
+        setAlertsLoading(false);
+      });
   };
 
   // 快捷操作按钮事件

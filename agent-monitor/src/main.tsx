@@ -7,31 +7,35 @@ import './index.css'
 import './styles/global.css'
 import App from './App.tsx'
 
-// 开发环境下启动 MSW
+function renderApp() {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <ConfigProvider
+        locale={zhCN}
+        theme={{
+          token: {
+            colorPrimary: '#1890ff',
+            borderRadius: 6,
+          },
+        }}
+      >
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </ConfigProvider>
+    </StrictMode>
+  )
+}
+
 if (import.meta.env.DEV) {
   import('./mocks/browser').then(({ worker }) => {
     worker.start().then(() => {
       console.log('MSW started successfully');
+      renderApp();
     }).catch((error) => {
       console.error('MSW failed to start:', error);
     });
   });
+} else {
+  renderApp();
 }
-
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <ConfigProvider
-      locale={zhCN}
-      theme={{
-        token: {
-          colorPrimary: '#1890ff',
-          borderRadius: 6,
-        },
-      }}
-    >
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    </ConfigProvider>
-  </StrictMode>,
-)
